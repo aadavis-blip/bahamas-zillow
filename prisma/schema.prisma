@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Property {
+  id              String    @id @default(cuid())
+  mlsNumber       String    @unique
+  title           String
+  description     String    @db.Text
+  propertyType    PropertyType
+  status          ListingStatus @default(ACTIVE)
+  price           Float
+  pricePerSqFt    Float?
+  bedrooms        Int
+  bathrooms       Float
+  halfBathrooms   Int       @default(0)
+  sqft            Int
+  lotSize         Float?    // in acres
+  yearBuilt       Int?
+  island          Island
+  area            String    // e.g. "Nassau", "Paradise Island", "Governor's Harbour"
+  address         String
+  city            String
+  latitude        Float
+  longitude       Float
+  images          String[]  // S3/CDN URLs
+  features        String[]  // Pool, Dock, Ocean View, etc.
+  oceanFront      Boolean   @default(false)
+  oceanView       Boolean   @default(false)
+  beachAccess     Boolean   @default(false)
+  hasPool         Boolean   @default(false)
+  hasDock         Boolean   @default(false)
+  gatedCommunity  Boolean   @default(false)
+  furnished       Boolean   @default(false)
+  hoaFees         Float?    // monthly
+  annualTaxes     Float?
+  daysOnMarket    Int       @default(0)
+  views           Int       @default(0)
+  agent           Agent     @relation(fields: [agentId], references: [id])
+  agentId         String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  savedBy         SavedProperty[]
+  inquiries       Inquiry[]
+}
+
+model Agent {
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  phone           String
+  photo           String?
+  bio             String?   @db.Text
+  licenseNumber   String?
+  brokerage       String?
+  island          Island[]
+  specialties     String[]
+  yearsExperience Int       @default(0)
+  totalListings   Int       @default(0)
+  totalSold       Int       @default(0)
+  rating          Float     @default(0)
+  reviewCount     Int       @default(0)
+  verified        Boolean   @default(false)
+  breaMember      Boolean   @default(false)
+  properties      Property[]
+  inquiries       Inquiry[]
+  createdAt       DateTime  @default(now())
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String?
+  phone           String?
+  avatar          String?
+  role            UserRole  @default(BUYER)
+  verified        Boolean   @default(false)
+  savedProperties SavedProperty[]
+  inquiries       Inquiry[]
+  createdAt       DateTime  @default(now())
+}
+
+model SavedProperty {
+  id          String   @id @default(cuid())
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String
+  property    Property @relation(fields: [propertyId], references: [id])
+  propertyId  String
+  createdAt   DateTime @default(now())
+  @@unique([userId, propertyId])
+}
+
+model Inquiry {
+  id          String        @id @default(cuid())
+  property    Property      @relation(fields: [propertyId], references: [id])
+  propertyId  String
+  agent       Agent         @relation(fields: [agentId], references: [id])
+  agentId     String
+  user        User?         @relation(fields: [userId], references: [id])
+  userId      String?
+  name        String
+  email       String
+  phone       String?
+  message     String        @db.Text
+  type        InquiryType   @default(GENERAL)
+  status      InquiryStatus @default(NEW)
+  createdAt   DateTime      @default(now())
+}
+
+model MarketStat {
+  id              String  @id @default(cuid())
+  island          Island
+  area            String?
+  month           Int
+  year            Int
+  medianPrice     Float
+  avgPricePerSqFt Float
+  totalListings   Int
+  totalSold       Int
+  avgDaysOnMarket Float
+  createdAt       DateTime @default(now())
+  @@unique([island, area, month, year])
+}
+
+enum Island {
+  NASSAU
+  PARADISE_ISLAND
+  ELEUTHERA
+  GRAND_BAHAMA
+  EXUMA
+  ABACO
+  HARBOUR_ISLAND
+  OTHER
+}
+
+enum PropertyType {
+  SINGLE_FAMILY
+  CONDO
+  TOWNHOUSE
+  LAND
+  COMMERCIAL
+  MULTI_FAMILY
+  VILLA
+  COTTAGE
+  ESTATE
+}
+
+enum ListingStatus {
+  ACTIVE
+  PENDING
+  SOLD
+  OFF_MARKET
+  RENTAL
+}
+
+enum UserRole {
+  BUYER
+  SELLER
+  AGENT
+  ADMIN
+}
+
+enum InquiryType {
+  GENERAL
+  SHOWING
+  OFFER
+  RENTAL
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
