@@ -40,3 +40,6 @@ Thumbs.db
 # Misc
 *.tgz
 .cache/
+
+# Coin scanner output
+coin-scanner/data/

@@ -9,7 +9,10 @@
     "start": "next start",
     "lint": "next lint",
     "db:generate": "prisma generate",
-    "db:push": "prisma db push"
+    "db:push": "prisma db push",
+    "scan": "node coin-scanner/src/index.mjs",
+    "scan:once": "node coin-scanner/src/index.mjs --once",
+    "scan:test": "node --test \"coin-scanner/test/*.test.mjs\""
   },
   "keywords": [],
   "author": "",
